@@ -9,6 +9,23 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { flowType: "pkce" },
 });
 
+// Sign out and go to the home page. Tries to end the session on the server too,
+// but always forgets it on this device, so a network hiccup can't leave someone
+// stuck signed in.
+export async function signOut() {
+  try {
+    await supabase.auth.signOut();
+  } catch {
+    /* server unreachable: fall through to the local sign-out */
+  }
+  try {
+    await supabase.auth.signOut({ scope: "local" });
+  } catch {
+    /* already signed out */
+  }
+  window.location.replace("/");
+}
+
 // Name and profile picture from the signed-in user's Google profile (user_metadata).
 export function getProfile(user) {
   const meta = user?.user_metadata ?? {};

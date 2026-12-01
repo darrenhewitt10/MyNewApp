@@ -1,6 +1,6 @@
 // On the landing page: if someone is signed in, swap "Log in" for their name and
 // profile picture, linking to their dashboard.
-import { supabase, getProfile, renderAvatar } from "/supabase.js?v=3";
+import { supabase, getProfile, renderAvatar, signOut } from "/supabase.js?v=5";
 
 const { data: { session } } = await supabase.auth.getSession();
 
@@ -27,4 +27,15 @@ if (session && login) {
   login.setAttribute("aria-label", `${profile.name} — go to your dashboard`);
   login.replaceChildren(img, name);
   renderAvatar(img, profile);
+
+  const out = document.createElement("button");
+  out.type = "button";
+  out.className = "btn btn-ghost btn-sm nav-signout";
+  out.textContent = "Sign out";
+  out.addEventListener("click", () => {
+    out.disabled = true;
+    out.textContent = "Signing out…";
+    signOut();
+  });
+  login.after(out);
 }

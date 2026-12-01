@@ -1,4 +1,4 @@
-import { supabase, getProfile, renderAvatar } from "/supabase.js?v=3";
+import { supabase, getProfile, renderAvatar, signOut } from "/supabase.js?v=5";
 import { ASSISTANT_LABELS, limitsFor } from "/plans.js?v=4";
 
 const $ = (sel) => document.querySelector(sel);
@@ -20,6 +20,18 @@ const state = {
 // Start-up
 // ---------------------------------------------------------------------------
 
+// Sign out works straight away, even if the rest of the dashboard is still loading
+// (or fails to load).
+$("#sign-out").addEventListener("click", (e) => {
+  e.currentTarget.disabled = true;
+  e.currentTarget.textContent = "Signing out…";
+  signOut();
+});
+// Signed out in another tab: leave this page too.
+supabase.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") window.location.replace("/");
+});
+
 // The OAuth redirect lands here with a ?code=...; supabase-js exchanges it for a session.
 const params = new URLSearchParams(window.location.search);
 const justSignedIn = params.has("code") || params.has("welcome");
@@ -39,11 +51,6 @@ if (!session) {
   if (billing === "cancelled") showBanner("Checkout cancelled. You haven’t been charged.");
   await loadBusinesses();
 }
-
-supabase.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_OUT") window.location.replace("/login.html");
-});
-$("#sign-out").addEventListener("click", () => supabase.auth.signOut());
 
 function showUser(user) {
   const profile = getProfile(user);

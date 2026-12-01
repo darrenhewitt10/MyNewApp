@@ -437,6 +437,7 @@ h2.wrap-natural { text-wrap: wrap; }
 }
 .nav-user { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 220px; }
 .nav-user .user-name { color: var(--text); }
+.nav-signout { flex: none; border-radius: 999px; box-shadow: none; }
 .user-menu .btn { border-radius: 999px; box-shadow: none; }
 .dash { padding: 72px 0 120px; }
 .dash-head { display: flex; flex-direction: column; gap: 16px; }
